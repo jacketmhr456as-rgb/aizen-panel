@@ -1,0 +1,5 @@
+.git
+install.sh
+README*.md
+docker-compose.yml
+.env
