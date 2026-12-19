@@ -25,6 +25,10 @@ services:
       - aizen-data:/var/lib/marzban
     ulimits:
       nofile: { soft: 65535, hard: 65535 }
+    # plenty of connections for many users at once
+    sysctls:
+      net.core.somaxconn: 4096
+      net.ipv4.tcp_tw_reuse: 1
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }

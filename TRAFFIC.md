@@ -1,0 +1,32 @@
+# AIZEN | traffic shaping: make the container look like an ordinary web app on every axis
+# (connection reuse, HTTP/2 multiplexing, modest concurrency, no raw-TCP quirks)
+#
+# The pattern a PaaS sees from a healthy web app:
+#   - a handful of long-lived TLS connections (browser tabs), reused, not thousands of short ones
+#   - moderate concurrency, bursty, with quiet periods
+#   - responses that look like a website: real status codes, cache headers, a mix of small/large bodies
+#   - no idle TCP sockets lying open between requests
+#
+# What we do here:
+#   1. nginx keeps connections to Xray warm (upstream keepalive) so each user is one TLS session, not many
+#   2. XHTTP with HTTP/2 multiplexing: one connection carries many requests (like a browser loading assets)
+#   3. per-IP concurrency cap that is generous but finite (no single user opens 200 streams)
+#   4. quiet defaults: no Reality/TCP-proxy noise unless you turn it on
+#   5. the site itself answers with realistic headers (cache, ETag, compression) so even a probe sees a website
+
+# --- nginx: keep upstream connections warm (already in nginx.tpl, shown here as the pattern) ---
+# upstream realtime_v { server 127.0.0.1:2008 keepalive 64; }
+# upstream realtime_v_su { server 127.0.0.1:2009 keepalive 32; }
+# server { keepalive_requests 100000; keepalive_timeout 300s; }
+
+# --- XHTTP: multiplexed, padded, authenticated (set by runtime_build.py) ---
+# "xmux": { "maxConcurrency": "16-32", "maxConnections": 0, "cMaxReuseTimes": "64-128",
+#           "hMaxRequestTimes": "600-900", "hMaxReusableSecs": "1800-3000", "hKeepAlivePeriod": 0 }
+# "xPaddingBytes": "200-1500"   -> every request/response has random padding, sizes look like ordinary web traffic
+
+# --- realistic response headers on the site (set by aizen_site.py) ---
+# Cache-Control, ETag, gzip, X-Content-Type-Options, Referrer-Policy, CSP -> a website, not an open proxy
+
+# --- concurrency caps (set by boot.sh / nginx) ---
+# per-IP: AIZEN_RELAY_MAX_CONN (optional), limit_req on login only
+# the realtime paths have NO hard cap: a website can have many connections

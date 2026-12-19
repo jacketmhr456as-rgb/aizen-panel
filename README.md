@@ -16,6 +16,13 @@ Aizen is a compact, production-ready stack for small teams that want their websi
 - Optional site mirroring with `AIZEN_SITE_SOURCE` to serve an existing website instead of the built-in one
 - Unknown paths and backend errors show the site's own pages, never a default server page
 
+**Traffic that looks like an ordinary web app**
+- Connections are kept warm and reused: each user is one long-lived TLS session, not a new handshake per request
+- Realtime endpoints multiplex (HTTP/2), so many requests travel over one connection, like a browser loading assets
+- Request and response sizes are randomized (padding) so traffic does not fall into a fixed pattern
+- Responses carry realistic web headers: caching, compression, security headers — a website, not an open relay
+- No raw-TCP services unless you turn them on; the service stays a single HTTPS web app
+
 **Realtime API**
 - WebSocket, HTTP Upgrade and HTTP/2 streaming endpoints, each on its own unguessable path under a telemetry-style API prefix
 - Realtime stream requests carry authenticated, encrypted payloads with random padding and connection reuse; an HTTPS edge in front only sees opaque bytes

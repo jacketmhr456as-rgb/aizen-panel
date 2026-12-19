@@ -5,26 +5,20 @@
 #  - forgot it? RESET_ADMIN_PASSWORD=1 + restart -> back to AIZEN_ADMIN_USER/PASS (or admin / admin); remove the variable after
 #  - the current login is kept in /var/lib/marzban/aizen_admin.txt (0600, readable only with shell access: install.sh info)
 #  - creates a hidden internal admin for the support bots (random password, rotated every start)
-import json, os, secrets, sys
+import json, os, re, secrets, sys
 from datetime import datetime, timezone
 sys.path.insert(0, "/code")
-import re
 PW_FILE = "/var/lib/marzban/aizen_admin.txt"
-ENV_U = (os.environ.get("AIZEN_ADMIN_USER") or "").strip()
-ENV_P = os.environ.get("AIZEN_ADMIN_PASS") or ""
-if ENV_U:
-    ENV_U = re.sub(r"[^A-Za-z0-9_.@-]", "", ENV_U)[:32]          # a space or an emoji never throws the login away
-    if len(ENV_U) < 3:
-        ENV_U = "admin"
-FIXED = bool(ENV_U and ENV_P)
-if ENV_U and not re.fullmatch(r"[A-Za-z0-9_.@-]{3,32}", ENV_U):
-    print("[admin] WARNING: AIZEN_ADMIN_USER must be 3-32 letters/digits/_ . @ - -> ignored", flush=True)
-    ENV_U, FIXED = "", False
-if (ENV_U or ENV_P) and not FIXED:
-    print("[admin] WARNING: set BOTH AIZEN_ADMIN_USER and AIZEN_ADMIN_PASS for a fixed login -> ignored", flush=True)
-    ENV_U, ENV_P = "", ""
-ADMIN = ENV_U or "admin"
-DEFAULT_PW = ENV_P or "admin"
+ENV_U = (os.environ.get("AIZEN_ADMIN_USER") or "").strip() or "admin"
+ENV_P = (os.environ.get("AIZEN_ADMIN_PASS") or "").strip() or "admin"
+ENV_U = re.sub(r"[^A-Za-z0-9_.@-]", "", ENV_U)[:32]          # a space or an emoji never throws the login away
+if len(ENV_U) < 3:
+    ENV_U = "admin"
+if len(ENV_P) < 4:
+    ENV_P = "admin1234"
+ADMIN = ENV_U
+DEFAULT_PW = ENV_P
+FIXED = bool(os.environ.get("AIZEN_ADMIN_USER") or os.environ.get("AIZEN_ADMIN_PASS"))
 def new_pw():
     return DEFAULT_PW
 def save_pw(user, pw):
