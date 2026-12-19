@@ -12,8 +12,9 @@ D = os.environ.get("AIZEN_DATA_DIR", "/var/lib/marzban")
 F = D + "/aizen.json"
 RUN_DIR = os.environ.get("AIZEN_RUN_DIR", "/run/aizen")
 RUN = RUN_DIR + "/aizen.json"
-LEGACY_TAG = "آیزن | 𝗔𝗜𝗭𝗘𝗡"
-NEW_TAG = "AIZEN CORE"
+LEGACY_TAG = "آیزن | 𝗔𝗜𝗭𝗘𝗡"          # only to recognize volumes made by older versions
+NEW_TAG = "AIZEN CORE"                 # same
+TAG = "Core"                          # the inbound tag shown in the panel
 SITES = 4
 PATH_RE = re.compile(r"^/[A-Za-z0-9/_-]{3,120}$")
 
@@ -41,14 +42,14 @@ def fresh():
     }
     if legacy:
         b = "/cdn/" + (legacy_id if 8 <= len(legacy_id) <= 64 else "aizen")
-        cfg.update(legacy=True, sub="sub", tag=LEGACY_TAG,
+        cfg.update(legacy=True, sub="sub", tag=TAG,
                    core=b, v=b + "/v", m=b + "/m", t=b + "/t", u=b + "/u", x=b + "/x", s=b + "/s")
     else:
         # each config gets its own long random id (a UUID, 122 random bits) under a telemetry-style API prefix:
         # it looks like a normal realtime web app endpoint and can never be guessed or scanned
         u = lambda: str(uuid.uuid4())
         api = "/api/v2/telemetry"
-        cfg.update(legacy=False, sub="d/" + h(6), tag=NEW_TAG,
+        cfg.update(legacy=False, sub="d/" + h(6), tag=TAG,
                    core=f"{api}/stream/{u()}", v=f"{api}/socket/{u()}", m=f"{api}/events/{u()}", t=f"{api}/ingest/{u()}",
                    u=f"{api}/control/{u()}", x=f"{api}/batch/{u()}", s=f"{api}/sync/{u()}")
     return cfg
@@ -88,7 +89,11 @@ if cfg is None:
 made = cfg is None
 if made:
     cfg = fresh()
-if made or not os.path.exists(F) or not os.path.exists(F + ".bak"):
+changed = False
+if cfg.get("tag") in (LEGACY_TAG, NEW_TAG):          # old brand names -> neutral tag
+    cfg["tag"] = TAG
+    changed = True
+if made or changed or not os.path.exists(F) or not os.path.exists(F + ".bak"):
     try:
         os.makedirs(D, exist_ok=True)
         for dst in (F, F + ".bak"):

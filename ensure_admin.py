@@ -12,6 +12,10 @@ import re
 PW_FILE = "/var/lib/marzban/aizen_admin.txt"
 ENV_U = (os.environ.get("AIZEN_ADMIN_USER") or "").strip()
 ENV_P = os.environ.get("AIZEN_ADMIN_PASS") or ""
+if ENV_U:
+    ENV_U = re.sub(r"[^A-Za-z0-9_.@-]", "", ENV_U)[:32]          # a space or an emoji never throws the login away
+    if len(ENV_U) < 3:
+        ENV_U = "admin"
 FIXED = bool(ENV_U and ENV_P)
 if ENV_U and not re.fullmatch(r"[A-Za-z0-9_.@-]{3,32}", ENV_U):
     print("[admin] WARNING: AIZEN_ADMIN_USER must be 3-32 letters/digits/_ . @ - -> ignored", flush=True)
