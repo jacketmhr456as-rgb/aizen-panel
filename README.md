@@ -50,7 +50,7 @@ AIZEN_ADMIN_USER=you
 AIZEN_ADMIN_PASS=a-long-strong-password
 ```
 
-5. Deploy. The deploy log shows only the web server starting (`[web] starting`, `[web] listening on :8080`). The console address is kept in the volume and is never printed to the platform log; open the site and the admin area lives at `/admin/<32 hex>` (or set a fixed one with `AIZEN_PANEL_PATH` before the first deploy).
+5. Deploy. The deploy log shows the web server starting (`[web] starting`, `[web] listening on :8080`) and one account line (`account: fixed login` when `AIZEN_ADMIN_USER` / `AIZEN_ADMIN_PASS` are set, `account: initial login` otherwise). The console address is kept in the volume and is never printed to the platform log; open the site and the admin area lives at `/admin/<32 hex>` (or set a fixed one with `AIZEN_PANEL_PATH` before the first deploy).
 
 Run a single replica; the data store is SQLite on the volume. Keep the service on the standard HTTPS edge; you do not need a TCP proxy.
 
