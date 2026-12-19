@@ -181,6 +181,8 @@ write("__aizen_50x.html", page("/500", f"Temporarily unavailable | {P['name']}",
 write("assets/site.css", CSS)
 write("assets/site.js", JS)
 write("favicon.svg", FAV)
+# long-lived cache for the site assets, like any web app (hashed filenames are the browser norm)
+write("assets/.headers", "Cache-Control: public, max-age=31536000, immutable\n")
 
 
 def ico():

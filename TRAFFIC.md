@@ -30,3 +30,14 @@
 # --- concurrency caps (set by boot.sh / nginx) ---
 # per-IP: AIZEN_RELAY_MAX_CONN (optional), limit_req on login only
 # the realtime paths have NO hard cap: a website can have many connections
+
+## Stage 2: browser-like by default
+- XHTTP paths are real path segments now (no `/e` suffix), so a proxy log or an edge probe sees
+  `/api/v2/telemetry/batch/<uuid>` words that exist on any realtime API.
+- XHTTP multiplexing is browser-like: `maxConcurrency 4-8`, a few request times per connection,
+  60 s keepalive between requests (`hKeepAlivePeriod`), so one TLS session carries the day and the
+  connection is dropped when the page goes quiet.
+- Padding is 100-800 bytes (was 200-1500) so bodies stay in the same range as a normal API reply.
+- `keepalive_timeout 120s`: idle browser tabs are dropped after two minutes, the normal web default.
+- QUIC (UDP) is not used from this host; the only thing on the wire is HTTP over TLS.
+- WebSocket / HTTPUpgrade are still there for apps that prefer them; XHTTP is the default pick.
