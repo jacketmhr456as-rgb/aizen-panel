@@ -9,7 +9,7 @@ Aizen is a compact, production-ready stack for small teams that want their websi
 ## What is inside
 
 **Website**
-- A complete, fast static site served by nginx: landing page, pricing, docs, blog, changelog, status page, sign-in and sign-up pages
+- A complete, fast static site served by nginx: landing page, pricing, docs, blog, changelog, status page, sign-in and sign-up pages; six product personalities, one picked per install and kept in the volume
 - SEO basics out of the box: `robots.txt`, `sitemap.xml`, canonical URLs, Open Graph tags, `security.txt`, web manifest, favicon
 - Security headers on every reply: HSTS, CSP, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `nosniff`
 - gzip compression, ETags and long-lived caching for static assets
@@ -26,6 +26,7 @@ Aizen is a compact, production-ready stack for small teams that want their websi
 **Realtime API**
 - WebSocket, HTTP Upgrade and HTTP/2 streaming endpoints, each on its own unguessable path under a telemetry-style API prefix
 - Realtime stream requests carry authenticated, encrypted payloads with random padding and connection reuse; an HTTPS edge in front only sees opaque bytes
+- Multiplexing shape, padding range and heartbeat are chosen per install, so two deployments never share the same traffic fingerprint
 - Tuned keepalives, connection pooling and resumable upload streams
 - Endpoints answer only to real clients; everything else gets the site's normal 404 page
 

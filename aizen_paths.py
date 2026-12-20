@@ -15,7 +15,7 @@ RUN = RUN_DIR + "/aizen.json"
 LEGACY_TAG = "آیزن | 𝗔𝗜𝗭𝗘𝗡"          # only to recognize volumes made by older versions
 NEW_TAG = "AIZEN CORE"                 # same
 TAG = "Core"                          # the inbound tag shown in the panel
-SITES = 4
+SITES = 6
 PATH_RE = re.compile(r"^/[A-Za-z0-9/_-]{3,120}$")
 
 

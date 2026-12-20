@@ -41,3 +41,13 @@
 - `keepalive_timeout 120s`: idle browser tabs are dropped after two minutes, the normal web default.
 - QUIC (UDP) is not used from this host; the only thing on the wire is HTTP over TLS.
 - WebSocket / HTTPUpgrade are still there for apps that prefer them; XHTTP is the default pick.
+
+## Stage 3: per-install fingerprint + a believable API surface
+- Multiplexing shape, padding range and WebSocket heartbeat are now picked per install
+  (hash of site index + domain): two deployments never share the same traffic fingerprint.
+- The realtime paths answer with website-like headers (Cache-Control: no-store,
+  X-Content-Type-Options: nosniff, Referrer-Policy) so a probe sees a normal web app.
+- Small public API surface the site would plausibly have: `/api/v1/status` and
+  `/api/v1/version` return plain JSON — a website with a status endpoint is ordinary.
+- Decoy site now has six product personalities (sync, video, cdn, weather, cicd, collab),
+  one picked per install and kept in the volume.
