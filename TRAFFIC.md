@@ -51,3 +51,15 @@
   `/api/v1/version` return plain JSON — a website with a status endpoint is ordinary.
 - Decoy site now has six product personalities (sync, video, cdn, weather, cicd, collab),
   one picked per install and kept in the volume.
+
+## Stage 4: HTTP/2, stronger warm connections, own error pages, more variety
+- The public listener now speaks HTTP/2 (`listen ... http2`), like any modern website origin.
+- Warm-connection pool to the core doubled (keepalive 128/64, requests 200k, idle 600 s) and the
+  server keepalive raised to 180 s: fewer handshakes, longer-lived sessions, browser-like.
+- Errors on the realtime paths (404/500) are rendered as the website's own pages — `proxy_intercept_errors on`
+  in the WebSocket/HTTPUpgrade include too — so a probe never sees a default nginx error page.
+- More preset variety: 7 multiplexing shapes, 7 padding ranges, 7 heartbeat values; the shape is
+  still picked per install (hash of site index + domain).
+- Torrent-port blocking widened: 6881-6889, 6969, 1214, 4117, 4242, 4661-4666, 13000-13020, 51413.
+- The decoy site now has ten product personalities (sync, video, cdn, weather, cicd, shipping,
+  finance, pm, messaging, collab); one is picked per install and kept in the volume.

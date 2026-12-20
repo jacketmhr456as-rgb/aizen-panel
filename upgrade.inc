@@ -6,6 +6,7 @@ proxy_connect_timeout 5s;
 proxy_read_timeout 1d;
 proxy_send_timeout 1d;
 proxy_socket_keepalive on;
+proxy_intercept_errors on;      # a bad request on a config path gets the website's own error page
 proxy_buffering off;
 proxy_request_buffering off;
 access_log off;              # no disk write per connection = less delay
