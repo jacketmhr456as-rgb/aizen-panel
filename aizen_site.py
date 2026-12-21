@@ -112,7 +112,16 @@ PROFILES = [
 P = PROFILES[IDX % len(PROFILES)]
 # small per-install details (seeded by the install, stable across restarts): two servers never share a fingerprint
 R = random.Random(int(hashlib.sha256(f"{IDX}:{DOMAIN}".encode()).hexdigest()[:12], 16))
+THEME = R.choice(["aurora", "minimal", "editorial", "mono"])   # look & feel picked per install
 CITY = R.choice(["Amsterdam", "Berlin", "Lisbon", "Dublin", "Copenhagen", "Zurich", "Tallinn", "Vienna", "Helsinki", "Oslo"])
+THEMES = {
+    "aurora":     ("system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", "14px", "center", "gradient"),
+    "minimal":    ("'Inter',system-ui,sans-serif",                          "8px",  "left",  "flat"),
+    "editorial":  ("'Iowan Old Style','Palatino Linotype',Georgia,serif",  "2px",  "left",  "rule"),
+    "mono":       ("ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace","6px", "left",  "border"),
+}
+FONT, RADIUS, ALIGN, ACCENT = THEMES[THEME]
+
 FOUNDED = R.randint(2016, 2021)
 TEAM = R.randint(14, 64)
 VER = f"{R.randint(3, 6)}.{R.randint(0, 19)}.{R.randint(0, 9)}"
@@ -120,7 +129,10 @@ N = html.escape(P["name"])
 YEAR = time.strftime("%Y")
 NAV = [("/", "Product"), ("/pricing/", "Pricing"), ("/docs/", "Docs"), ("/blog/", "Blog"), ("/changelog/", "Changelog"), ("/about/", "About")]
 
-CSS = """:root{--c:%(color)s;--a:%(accent)s;--bg:#0b0d12;--fg:#e8eaf0;--mut:#9aa3b2;--card:#141821;--line:#232a36}
+CSS = """:root{--c:%(color)s;--a:%(accent)s;--bg:#0b0d12;--fg:#e8eaf0;--mut:#9aa3b2;--card:#141821;--line:#232a36;--radius:%(radius)s;--align:%(align)s;--font:%(font)s}
+body{font-family:var(--font)}.hero{text-align:var(--align)}.card,.btn{border-radius:var(--radius)}
+.hero h1{font-weight:%(weight)s;letter-spacing:%(tracking)s}
+""" % {"color":P["color"],"accent":P["accent"],"radius":RADIUS,"align":ALIGN,"font":FONT,"weight":{"aurora":"700","minimal":"600","editorial":"400","mono":"500"}[THEME],"tracking":{"aurora":"-.02em","minimal":"-.01em","editorial":"0","mono":"-.03em"}[THEME]} + """:root{--c:%(color)s;--a:%(accent)s;--bg:#0b0d12;--fg:#e8eaf0;--mut:#9aa3b2;--card:#141821;--line:#232a36}
 @media (prefers-color-scheme: light){:root{--bg:#fff;--fg:#121620;--mut:#5b6575;--card:#f5f7fb;--line:#e3e7ef}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%%}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
 a{color:var(--c);text-decoration:none}a:hover{text-decoration:underline}.w{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -141,9 +153,13 @@ input{width:100%%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 @media (max-width:640px){nav a{margin-left:12px;font-size:14px}nav a:nth-child(n+3){display:none}nav a:last-child{display:inline}}
 """ % P
 
+MARKS = {"aurora":'<rect width="32" height="32" rx="8" fill="url(#g)"/><path d="M9 21l7-10 7 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+         "minimal":'<rect width="32" height="32" rx="2" fill="url(#g)"/><circle cx="16" cy="16" r="6" fill="none" stroke="#fff" stroke-width="3"/>',
+         "editorial":'<rect width="32" height="32" rx="0" fill="url(#g)"/><line x1="8" y1="12" x2="24" y2="12" stroke="#fff" stroke-width="3"/><line x1="8" y1="20" x2="20" y2="20" stroke="#fff" stroke-width="3"/>',
+         "mono":'<rect width="32" height="32" rx="6" fill="url(#g)"/><rect x="9" y="13" width="14" height="6" rx="1" fill="#fff"/>'}
 FAV = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
        f'<stop offset="0" stop-color="{P["color"]}"/><stop offset="1" stop-color="{P["accent"]}"/></linearGradient></defs>'
-       '<rect width="32" height="32" rx="8" fill="url(#g)"/><path d="M9 21l7-10 7 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+       + MARKS[THEME] + '</svg>')
 
 JS = """(function(){var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
 var f=document.getElementById('lf');if(f){f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button'),m=document.getElementById('er');b.disabled=true;m.textContent='';
@@ -160,7 +176,7 @@ def page(path, title, body, desc=None):
 <title>{html.escape(title)}</title><meta name="description" content="{d}">{canon}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{d}"><meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><meta name="theme-color" content="{P['color']}">
-</head><body><header><div class="w"><a class="logo" href="/"><i></i>{N}</a><nav>{nav}<a href="/login/">Sign in</a></nav></div></header>
+</head><body><header><div class="w"><a class="logo" href="/"><i style="border-radius:{'8px' if THEME=='aurora' else '2px' if THEME=='minimal' else '0' if THEME=='editorial' else '6px'}"></i>{N}</a><nav>{nav}<a href="/login/">Sign in</a></nav></div></header>
 <main>{body}</main>
 <footer><div class="w"><span>&copy; <span id="y">{YEAR}</span> {N}, Inc.</span><span><a href="/status/">Status</a> &middot; <a href="/about/#privacy">Privacy</a> &middot; <a href="/about/#terms">Terms</a></span></div></footer>
 <script src="/assets/site.js" defer></script></body></html>
