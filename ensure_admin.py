@@ -10,15 +10,18 @@ from datetime import datetime, timezone
 sys.path.insert(0, "/code")
 PW_FILE = "/var/lib/marzban/aizen_admin.txt"
 ENV_U = (os.environ.get("AIZEN_ADMIN_USER") or "").strip() or "admin"
-ENV_P = (os.environ.get("AIZEN_ADMIN_PASS") or "").strip() or "admin"
+_FIXED = bool(os.environ.get("AIZEN_ADMIN_USER") or os.environ.get("AIZEN_ADMIN_PASS"))
+# no default admin/admin: on a fresh install without env credentials the password is random
+# (written to the private file /var/lib/marzban/aizen_admin.txt, never printed to the platform log)
+ENV_P = (os.environ.get("AIZEN_ADMIN_PASS") or "").strip() or ("" if _FIXED else secrets.token_urlsafe(18))
 ENV_U = re.sub(r"[^A-Za-z0-9_.@-]", "", ENV_U)[:32]          # a space or an emoji never throws the login away
 if len(ENV_U) < 3:
     ENV_U = "admin"
-if len(ENV_P) < 4:
-    ENV_P = "admin1234"
+if ENV_P and len(ENV_P) < 4:
+    ENV_P = secrets.token_urlsafe(18)
 ADMIN = ENV_U
 DEFAULT_PW = ENV_P
-FIXED = bool(os.environ.get("AIZEN_ADMIN_USER") or os.environ.get("AIZEN_ADMIN_PASS"))
+FIXED = _FIXED
 def new_pw():
     return DEFAULT_PW
 def save_pw(user, pw):

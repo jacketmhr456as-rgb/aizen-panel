@@ -63,3 +63,13 @@
 - Torrent-port blocking widened: 6881-6889, 6969, 1214, 4117, 4242, 4661-4666, 13000-13020, 51413.
 - The decoy site now has ten product personalities (sync, video, cdn, weather, cicd, shipping,
   finance, pm, messaging, collab); one is picked per install and kept in the volume.
+
+## Stage 5: encrypted bundle, no default login, more privacy
+- `bundle.dat` is no longer plain gzip+base64: it is an "ENCS" stream-cipher body
+  (SHA-256 keystream, 16-byte nonce) around gzip(JSON); the key comes from `BUNDLE_KEY`
+  or `bundle.key`, with a built-in default so a deploy never breaks. `hydrate.py` accepts
+  both the encrypted form and legacy plain gzip.
+- Fresh installs without `AIZEN_ADMIN_USER/PASS` no longer get `admin/admin`: the first
+  login is a random password written only to `/var/lib/marzban/aizen_admin.txt`.
+- Ten built-in decoy products; per-install random transport paths; egress/traffic shaping
+  from Stages 2-4 stays in place.

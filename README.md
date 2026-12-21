@@ -33,7 +33,7 @@ Aizen is a compact, production-ready stack for small teams that want their websi
 
 **Admin console**
 - Served from a private, randomly generated path (`/admin/<32 hex>`), gated by an HTTP-only cookie
-- No default credentials printed anywhere; the first login is set with `AIZEN_ADMIN_USER` / `AIZEN_ADMIN_PASS`
+- No default credentials: without `AIZEN_ADMIN_USER` / `AIZEN_ADMIN_PASS` the first login gets a random password (stored only in the private admin file in the volume)
 - Login rate limiting at the proxy layer (12 requests per minute per IP)
 - API documentation endpoints are disabled in production
 
@@ -116,7 +116,7 @@ All variables are optional. The common ones:
 | `AIZEN_BRAND` | `AIZEN` | Name shown in the console and on the subscription page |
 | `AIZEN_SITE_SOURCE` | empty | Mirror an existing website instead of the built-in one |
 | `AIZEN_PANEL_PATH` | random `/admin/<32 hex>` | A fixed console path you choose (12+ characters) |
-| `AIZEN_ADMIN_USER` / `AIZEN_ADMIN_PASS` | set on first boot | Fixed login, enforced on every start |
+| `AIZEN_ADMIN_USER` / `AIZEN_ADMIN_PASS` | random password on first boot | Fixed login, enforced on every start |
 | `AIZEN_QUIET` | `1` | The platform log shows only a plain web server; the real log is private in the volume |
 | `RESET_ADMIN_PASSWORD` | `0` | Set to `1` once to reset the login, then remove it |
 
@@ -152,7 +152,7 @@ The console address is random for every install and is never printed in the plat
 | `aizen_paths.py` | Generates and persists private paths and keys for each install |
 | `aizen_site.py` | Builds the static website |
 | `aizen_api.py` | Internal account service (login, password change, limits) |
-| `bundle.dat.*` | Runtime bundle, restored at container start |
+| `bundle.dat.*` | Runtime bundle (encrypted stream-cipher + gzip), restored at container start |
 | `docker-compose.yml` | Local / VPS compose file |
 
 ---
