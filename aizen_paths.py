@@ -17,6 +17,11 @@ NEW_TAG = "AIZEN CORE"                 # same
 TAG = "Core"                          # the inbound tag shown in the panel
 SITES = 10
 PATH_RE = re.compile(r"^/[A-Za-z0-9/_-]{3,120}$")
+# Per-install variety pools: two installs never share the same URL structure, so a probe
+# (or two deployments) sees two different products instead of one obvious template.
+API_PREFIXES = ["/api/v2/telemetry", "/realtime/v1", "/v2/realtime", "/api/v2/rt", "/api/v1/data", "/api/v2/feed", "/live/v1"]
+PANEL_PREFIXES = ["/admin", "/console", "/manage", "/panel", "/dashboard", "/portal", "/control"]
+SUB_PREFIXES = ["d", "s", "sub", "get", "link", "my"]
 
 
 def h(n):
@@ -32,11 +37,12 @@ def fresh():
     legacy = bool(legacy_id) or os.path.exists(D + "/db.sqlite3")
     # Random panel path per install: two AIZEN servers never share the same console address.
     # AIZEN_PANEL_PATH (per deployment) and AIZEN_PANEL_PATH_DEFAULT (force a fixed built-in default) still override it.
-    # It looks like an ordinary admin route (/admin/<32 hex>), so it blends with the site.
-    DEFAULT_PANEL = (os.environ.get("AIZEN_PANEL_PATH_DEFAULT") or "").strip() or f"/admin/{h(16)}"
+    # The prefix is picked per install from a pool, so it reads as an ordinary admin route and blends with the site.
+    env_panel = (os.environ.get("AIZEN_PANEL_PATH_DEFAULT") or "").strip()
+    panel = env_panel if (env_panel and PATH_RE.match(env_panel)) else f"{secrets.choice(PANEL_PREFIXES)}/{h(16)}"
     cfg = {
         "version": 1,
-        "panel": DEFAULT_PANEL if PATH_RE.match(DEFAULT_PANEL) else f"/admin/{h(16)}",
+        "panel": panel,
         "key": h(24),
         "site": secrets.randbelow(SITES),
     }
@@ -46,10 +52,11 @@ def fresh():
                    core=b, v=b + "/v", m=b + "/m", t=b + "/t", u=b + "/u", x=b + "/x", s=b + "/s")
     else:
         # each config gets its own long random id (a UUID, 122 random bits) under a telemetry-style API prefix:
-        # it looks like a normal realtime web app endpoint and can never be guessed or scanned
+        # it looks like a normal realtime web app endpoint and can never be guessed or scanned.
+        # The prefix itself is also picked per install, so two deployments never share the same URL shape.
         u = lambda: str(uuid.uuid4())
-        api = "/api/v2/telemetry"
-        cfg.update(legacy=False, sub="d/" + h(6), tag=TAG,
+        api = secrets.choice(API_PREFIXES)
+        cfg.update(legacy=False, sub=f"{secrets.choice(SUB_PREFIXES)}/{h(6)}", tag=TAG,
                    core=f"{api}/stream/{u()}", v=f"{api}/socket/{u()}", m=f"{api}/events/{u()}", t=f"{api}/ingest/{u()}",
                    u=f"{api}/control/{u()}", x=f"{api}/batch/{u()}", s=f"{api}/sync/{u()}")
     return cfg

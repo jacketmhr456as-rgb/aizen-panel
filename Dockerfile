@@ -7,9 +7,18 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
 # nginx defaults allow only 768 connections per worker: every config uses 2 (phone + core).
 # Raised to 16384 per worker with a matching file limit; server version hidden everywhere.
+# Stealth tuning: behave like a real production web app on Railway —
+#   * worker_processes auto      -> uses the CPU Railway assigns, like any normal app
+#   * gzip on                    -> real sites compress HTML/CSS/JS; a bare proxy usually does not
+#   * keepalive_timeout 65       -> the common nginx default browsers see; long-lived, not churny
+#   * tcp_nopush / tcp_nodelay   -> realistic packet pacing for web responses
 RUN ( sed -i 's/worker_connections [0-9]*;/worker_connections 16384;/; s/# *multi_accept on;/multi_accept on;/; s/# *server_tokens off;/server_tokens off;/' /etc/nginx/nginx.conf \
       && (grep -q '^worker_rlimit_nofile' /etc/nginx/nginx.conf || sed -i '1i worker_rlimit_nofile 65535;' /etc/nginx/nginx.conf) \
-      && grep -E 'worker_connections|worker_rlimit_nofile|multi_accept|server_tokens' /etc/nginx/nginx.conf ) || echo "nginx tuning skipped"
+      && (grep -q '^worker_processes' /etc/nginx/nginx.conf || sed -i '1i worker_processes auto;' /etc/nginx/nginx.conf) \
+      && sed -i 's/^\(.*\)keepalive_timeout .*;/\1keepalive_timeout 65s;/' /etc/nginx/nginx.conf \
+      && grep -E 'worker_connections|worker_rlimit_nofile|multi_accept|server_tokens|worker_processes|keepalive_timeout' /etc/nginx/nginx.conf ) || echo "nginx tuning skipped"
+# gzip like a real website (HTML/CSS/JS/JSON/SVG) — makes response sizes look like an ordinary web app
+RUN ( grep -q 'gzip on' /etc/nginx/nginx.conf || sed -i '/http {/a \    gzip on;\n    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;\n    gzip_min_length 256;\n    gzip_vary on;' /etc/nginx/nginx.conf ) || echo "gzip tuning skipped"
 # Link payload: the stock builder writes the "extra" object with spaces, which the link encodes as '+' and
 # several apps read literally -> the JSON breaks and the config can import broken and never ping.
 # Compact JSON has no spaces, so the link carries clean JSON every app understands.
