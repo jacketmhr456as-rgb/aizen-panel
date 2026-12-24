@@ -50,8 +50,7 @@ RUN mkdir -p /opt/aizen/fonts /opt/aizen/site \
  && ( curl -fsSL -o /tmp/vz.zip https://github.com/rastikerdar/vazirmatn/releases/download/v33.003/vazirmatn-v33.003.zip \
       && mkdir -p /tmp/vz && cd /tmp/vz && python -c "import zipfile; zipfile.ZipFile('/tmp/vz.zip').extractall('.')" \
       && for w in Regular Medium Bold; do f=$(find /tmp/vz -name "Vazirmatn-$w.woff2" | head -1); [ -n "$f" ] && cp "$f" /opt/aizen/fonts/; done \
-      ; rm -rf /tmp/vz /tmp/vz.zip ) || echo "font download skipped, using system font" \
- && ls /opt/aizen/fonts
+      ; rm -rf /tmp/vz /tmp/vz.zip ) || echo "font download skipped, using system font"
 COPY start.sh /start.sh
 
 # fix Windows line endings, just in case
