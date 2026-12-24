@@ -6,7 +6,7 @@
 #   4) logs in with the new values and returns a fresh token -> the user is never kicked out
 # Brute-force protection: 5 wrong current passwords for an account -> that account is locked for 5 minutes.
 # Also: QR codes for the sub page, and the reseller panels (پنل‌های نمایندگی) with their limits.
-import json, re, sys, time, threading, urllib.error, urllib.parse, urllib.request
+import json, random, re, sys, time, threading, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 # 💎 donation page backup (used only if nginx can't read the file itself)
@@ -756,10 +756,14 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
     def send(self, code, obj):
+        # traffic naturalism: real apps do not answer at machine-precise intervals.
+        # a small random jitter (30-120 ms) makes response timing look human, not robotic.
+        time.sleep(random.uniform(0.03, 0.12))
         b = json.dumps(obj if isinstance(obj, dict) else {"ok": False, "error": obj}, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(b)))
         self.end_headers()
         self.wfile.write(b)

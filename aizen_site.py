@@ -171,11 +171,18 @@ def page(path, title, body, desc=None):
     nav = "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in NAV)
     d = html.escape(desc or P["tag"])
     canon = f'<link rel="canonical" href="https://{DOMAIN}{path}">' if DOMAIN else ""
+    # browser-like meta: a real product site carries these; a bare proxy page usually does not.
+    # og:image points at a generated social card so link previews look like a real app.
+    site = f"https://{DOMAIN}" if DOMAIN else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{d}">{canon}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{d}"><meta property="og:type" content="website">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><meta name="theme-color" content="{P['color']}">
+<meta property="og:site_name" content="{N}"><meta property="og:url" content="{site}{path}"><meta property="og:image" content="{site}/assets/og.svg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{site}/assets/og.svg">
+<meta name="robots" content="index, follow"><meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon.svg"><link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/site.css"><meta name="theme-color" content="{P['color']}">
 </head><body><header><div class="w"><a class="logo" href="/"><i style="border-radius:{'8px' if THEME=='aurora' else '2px' if THEME=='minimal' else '0' if THEME=='editorial' else '6px'}"></i>{N}</a><nav>{nav}<a href="/login/">Sign in</a></nav></div></header>
 <main>{body}</main>
 <footer><div class="w"><span>&copy; <span id="y">{YEAR}</span> {N}, Inc.</span><span><a href="/status/">Status</a> &middot; <a href="/about/#privacy">Privacy</a> &middot; <a href="/about/#terms">Terms</a></span></div></footer>
@@ -255,6 +262,23 @@ write("__aizen_50x.html", page("/500", f"Temporarily unavailable | {P['name']}",
 write("assets/site.css", CSS)
 write("assets/site.js", JS)
 write("favicon.svg", FAV)
+# Open Graph social card (1200x630) — link previews on social/professional networks look like a real
+# product site instead of a bare page. Uses the per-install brand colors and the chosen theme mark.
+OG = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{P['color']}"/><stop offset="1" stop-color="{P['accent']}"/></linearGradient>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141821"/><stop offset="1" stop-color="#0b0d12"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#card)"/>
+<rect x="0" y="0" width="1200" height="14" fill="url(#bg)"/>
+<rect x="80" y="120" width="96" height="96" rx="22" fill="url(#bg)"/>
+<path d="M104 188l24-34 24 34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="300" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="72" font-weight="700" fill="#e8eaf0">{html.escape(P['name'])}</text>
+<text x="80" y="360" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="34" fill="#9aa3b2">{html.escape(P['tag'][:70])}</text>
+<text x="80" y="430" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="26" fill="#9aa3b2">{html.escape(P['lead'][:90])}</text>
+<rect x="80" y="480" width="220" height="56" rx="12" fill="url(#bg)"/>
+<text x="190" y="516" text-anchor="middle" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="26" font-weight="600" fill="#fff">Get started</text>
+<text x="1120" y="590" text-anchor="end" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="24" fill="#5b6575">{html.escape(DOMAIN or P['name'].lower() + '.com')}</text>
+</svg>'''
+write("assets/og.svg", OG)
 # long-lived cache for the site assets, like any web app (hashed filenames are the browser norm)
 write("assets/.headers", "Cache-Control: public, max-age=31536000, immutable\n")
 
