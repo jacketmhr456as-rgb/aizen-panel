@@ -3,6 +3,21 @@
    2) adds "تغییر نام کاربری و رمز عبور" to the panel's main menu (☰), styled with the panel's own theme
       (same classes, same icon set, same dialog look, light & dark). Asks for the CURRENT username + password,
       then sets a NEW username + password. Any password works, you stay logged in. */
+/* 🎨 per-install theme: vary the dashboard accent hue + corner radii per install (seeded once in
+   localStorage) so two AIZEN panels never look pixel-identical. Runs before the UI builds. */
+(function () {
+  if (window.__aizenTheme) return; window.__aizenTheme = true;
+  var seed;
+  try { seed = localStorage.getItem("aizenThemeSeed"); if (!seed) { seed = String(Math.floor(Math.random() * 1e9)); localStorage.setItem("aizenThemeSeed", seed); } } catch (e) { seed = "7"; }
+  var h = 0; for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  var hue = h % 360;
+  var rs = document.documentElement.style;
+  rs.setProperty("--aizen-accent", "hsl(" + hue + ", 70%, 62%)");
+  rs.setProperty("--aizen-accent-88", "hsla(" + hue + ", 70%, 62%, 0.53)");
+  rs.setProperty("--aizen-accent-55", "hsla(" + hue + ", 70%, 62%, 0.33)");
+  rs.setProperty("--aizen-radius-card", (12 + (h >>> 3) % 8) + "px");
+  rs.setProperty("--aizen-radius-btn", (8 + (h >>> 5) % 6) + "px");
+})();
 (function () {
   // AIZEN: the panel lives on a secret path (nginx puts it in window.AIZEN_PANEL)
   var AZP = (typeof window.AIZEN_PANEL === "string" && /^\/[A-Za-z0-9\/_-]+\/$/.test(window.AIZEN_PANEL)) ? window.AIZEN_PANEL : "/";

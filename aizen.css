@@ -8,6 +8,12 @@
 :root {
   --chakra-fonts-body: "Vazirmatn", Tahoma, -apple-system, "Segoe UI", Roboto, sans-serif;
   --chakra-fonts-heading: "Vazirmatn", Tahoma, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* per-install theme tokens — aizen.js varies these per install so two panels never look identical */
+  --aizen-accent: #7c5cff;
+  --aizen-accent-88: #7c5cff88;
+  --aizen-accent-55: #7c5cff55;
+  --aizen-radius-card: 16px;
+  --aizen-radius-btn: 10px;
 }
 body { font-family: var(--chakra-fonts-body); }
 
@@ -16,9 +22,9 @@ html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
 body { overflow-x: clip; -webkit-text-size-adjust: 100%; }   /* clip (not hidden): keeps the sticky header and the «حمایت مالی» button pinned at the top */
 * { -webkit-tap-highlight-color: transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #7c5cff88; border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: var(--aizen-accent-88); border-radius: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::selection { background: #7c5cff55; }
+::selection { background: var(--aizen-accent-55); }
 
 /* wide tables scroll sideways instead of breaking the page */
 .chakra-table__container { max-width: 100%; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
@@ -35,8 +41,8 @@ td, .chakra-input, input, textarea, .chakra-code, code { unicode-bidi: plaintext
 .chakra-toast { max-width: 92vw; }
 
 /* soft polish */
-.chakra-modal__content, .chakra-card, .chakra-menu__menu-list { border-radius: 16px !important; }
-.chakra-button { border-radius: 10px !important; }
+.chakra-modal__content, .chakra-card, .chakra-menu__menu-list { border-radius: var(--aizen-radius-card) !important; }
+.chakra-button { border-radius: var(--aizen-radius-btn) !important; }
 
 /* desktop */
 @media (min-width: 1024px) {
