@@ -8,13 +8,13 @@ RUN apt-get update \
 # nginx defaults allow only 768 connections per worker: every config uses 2 (phone + core).
 # Raised to 16384 per worker with a matching file limit; server version hidden everywhere.
 # Stealth tuning: behave like a real production web app on Railway —
-#   * worker_processes auto      -> uses the CPU Railway assigns, like any normal app
-#   * gzip on                    -> real sites compress HTML/CSS/JS; a bare proxy usually does not
-#   * keepalive_timeout 65       -> the common nginx default browsers see; long-lived, not churny
-#   * tcp_nopush / tcp_nodelay   -> realistic packet pacing for web responses
+#   * worker_processes 2        -> fixed small pool. 'auto' spawns one worker per CPU, and containers
+#                                  often report the HOST's core count (40+ on some nodes) -> memory blow-up.
+#                                  2 workers is plenty for this workload and keeps RSS tiny.
 RUN ( sed -i 's/worker_connections [0-9]*;/worker_connections 16384;/; s/# *multi_accept on;/multi_accept on;/; s/# *server_tokens off;/server_tokens off;/' /etc/nginx/nginx.conf \
+      && sed -i '/^worker_processes/d' /etc/nginx/nginx.conf \
+      && sed -i '1i worker_rlimit_nofile 65535;\nworker_processes 2;' /etc/nginx/nginx.conf \
       && (grep -q '^worker_rlimit_nofile' /etc/nginx/nginx.conf || sed -i '1i worker_rlimit_nofile 65535;' /etc/nginx/nginx.conf) \
-      && (grep -q '^worker_processes' /etc/nginx/nginx.conf || sed -i '1i worker_processes auto;' /etc/nginx/nginx.conf) \
       && sed -i 's/^\(.*\)keepalive_timeout .*;/\1keepalive_timeout 65s;/' /etc/nginx/nginx.conf \
       && grep -E 'worker_connections|worker_rlimit_nofile|multi_accept|server_tokens|worker_processes|keepalive_timeout' /etc/nginx/nginx.conf ) || echo "nginx tuning skipped"
 # gzip like a real website (HTML/CSS/JS/JSON/SVG) — makes response sizes look like an ordinary web app
